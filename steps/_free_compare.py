@@ -77,7 +77,8 @@ def run(a):
     adapted = HFBackend(model_id=a.model, adapter=str(ROOT / a.adapter))
     res_ad = one(adapted, "adapted", a.label)
     for r in res_ad:
-        r.update(adapter=a.adapter, adapter_origin="instructor" if a.label == "recorded" else "student", evaluation="live")
+        origin = a.adapter_origin or ("instructor" if a.label == "recorded" else "student")
+        r.update(adapter=a.adapter, adapter_origin=origin, evaluation="live")
         evaluate.save(r, r["name"])
     results += res_ad
 

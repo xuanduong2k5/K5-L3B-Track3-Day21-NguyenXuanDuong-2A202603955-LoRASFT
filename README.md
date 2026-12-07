@@ -79,7 +79,7 @@ python steps/3_compare.py --adapter <adapter của GV> --label recorded
 - **Base** được thử prompt `zero` và `few` (4 ví dụ); thêm `--many` cho many-shot. Prompt tốt nhất của base là baseline cần thắng.
 - **Adapted** chạy prompt `zero`. Ví dụ đã nằm trong weights, còn luật và schema vẫn ở trong prompt vì chúng là contract.
 - Mỗi task chạy k = 3 lượt. **pass^k** = tỉ lệ task mà **cả k lượt** đều PASS (τ-bench). Kèm theo **token / task giải được** = mọi token đã tiêu (prompt + output, tính cả lượt hỏng) ÷ số lượt PASS, và **regression** trên contract B (cùng prompt few-shot, chỉ khác adapter).
-- Nhãn `recorded` nghĩa là **adapter do GV train** (bạn hết giờ hoặc không có GPU); phần chấm vẫn chạy live trên máy bạn. `results/*.json` ghi `adapter_origin` và từng lượt chạy (`trials`) để ai cũng tính lại được.
+- Nhãn `recorded` nghĩa là adapter đã được train trước và được đánh giá live trên máy bạn. Mặc định adapter này được ghi nguồn là `instructor`; nếu dùng checkpoint bên thứ ba, ghi đúng nguồn bằng `--adapter-origin external` và nêu rõ provenance trong REPORT. `results/*.json` lưu nguồn adapter cùng từng lượt chạy (`trials`) để ai cũng tính lại được.
 
 ![Token prompt mỗi call](assets/lab21-tokens.svg)
 

@@ -3,9 +3,9 @@
 
     python steps/3_compare.py --adapter adapters/n21-lora              # default plan below, k = 3
     python steps/3_compare.py --adapter adapters/n21-lora --limit 20   # first 20 dev tasks per contract (faster)
-    python steps/3_compare.py --adapter <instructor adapter> --label recorded
-                                    # "recorded" = the ADAPTER was trained by the instructor (no GPU / out of
-                                    # time); the evaluation itself still runs live on your machine.
+    python steps/3_compare.py --adapter <recorded adapter> --label recorded --adapter-origin instructor
+    python steps/3_compare.py --adapter <public adapter> --label recorded --adapter-origin external
+                                    # evaluation still runs live on your machine.
 
 Default plan (trained contract = tool):
   tool  base·zero   base·few   [base·many with --many]   adapted·zero      ← the comparison
@@ -35,6 +35,8 @@ ap.add_argument("--temperature", type=float, default=0.7)
 ap.add_argument("--limit", type=int, help="first N dev tasks per contract")
 ap.add_argument("--many", action="store_true", help="also run many-shot (3 × examples): slower, longer prompts")
 ap.add_argument("--label", default="live", choices=["live", "recorded"])
+ap.add_argument("--adapter-origin", choices=["student", "instructor", "external"],
+                help="record provenance separately from the live/recorded evaluation label")
 ap.add_argument("--batch", type=int, default=16)
 # free track
 ap.add_argument("--bench", help="free track: your benchmark (JSONL / .py / hf:…) → compare on it instead of LogiX")
@@ -85,7 +87,7 @@ for c, mode in ((a.trained, "zero"), (other, "few")):
     r = evaluate.run(adapted, pick(c), c, mode=mode, k=a.k, temperature=a.temperature, batch_size=a.batch, label=a.label)
     r["name"] = f"adapted-{c}-{mode}"
     r["adapter"] = a.adapter
-    r["adapter_origin"] = "instructor" if a.label == "recorded" else "student"
+    r["adapter_origin"] = a.adapter_origin or ("instructor" if a.label == "recorded" else "student")
     r["evaluation"] = "live"
     evaluate.save(r, r["name"])
     results.append(r)
